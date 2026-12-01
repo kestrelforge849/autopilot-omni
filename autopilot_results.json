@@ -1,0 +1,36 @@
+{
+  "project": "AutoPilot Omni",
+  "track": "Set It and Forget It",
+  "deployer": "0xa8FaD977Ec836d866150D37bFdc9eaE1a58Dd3C4",
+  "uniswapV3Pool": "0x94bfc0574FF48E92cE43d495376C477B1d0EEeC0",
+  "reactiveAddress": "0x6f77e581af8224e614eed01630da3995f4198cb2",
+  "reactiveDeployTx": "0x4574607181f4f517a56d3952a6b758b282f5e2fc5ea156e095c5c72d033c33cd",
+  "vaultAddress": "0xb0be9add5168b9044e791e4f0e25d26cc4bef881",
+  "vaultDeployTx": "0xbe3e64d019e1889acb97378b5be614f119bd9d69ae3641466540326124c95d68",
+  "subscribeTx": "0xe6166cf08473068333bcf354744dada7ef71a26fc2a26b93ec3c688dad3cfdcf",
+  "depositTx": "0x186d284cf901b45ec3af34186996ee78f9872f8e4044f7bbac1d22a40b9613d2",
+  "rebalances": [
+    {
+      "type": "Sell High (WETH -> USDC)",
+      "originSwapTx": "0x2cc04ae2211c0ebc23a67505ed33cc806eb8f46b806b2cde6e97e3aea99b6199",
+      "rebalanceCallbackTx": "0x49752de35d1265662de055150f401ed1d31fbad95a385f6e13a2b21d45ba6723",
+      "amountIn": "0.000098017196275991 WETH",
+      "amountOut": "3.110546 USDC",
+      "wethAfter": "0.000401982803724009 WETH",
+      "usdcAfter": "13.110546 USDC",
+      "blockDelta": 6,
+      "wallClockMs": 1038
+    },
+    {
+      "type": "Buy Low (USDC -> WETH)",
+      "originSwapTx": "0x3e44196fd6bff11e813fd5d4be0ffa0cb421c203c35779b40194fba3b1dde5e2",
+      "rebalanceCallbackTx": "0xa00996c7e18080bcf5b3cbb4002ac71f001d4641e4f5e8ab50ee0f23fcac999d",
+      "amountIn": "2.82408 USDC",
+      "amountOut": "0.000145901301478525 WETH",
+      "wethAfter": "0.000547884105202534 WETH",
+      "usdcAfter": "10.286466 USDC",
+      "blockDelta": 4,
+      "wallClockMs": 1012
+    }
+  ]
+}
