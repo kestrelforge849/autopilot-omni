@@ -1,14 +1,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { createRequire } from 'node:module';
-
-const require = createRequire('file:///e:/try/reactive-omni/package.json');
-require('dotenv').config({ path: 'e:/try/reactive-omni/.env' });
-const viem = require('viem');
-const { privateKeyToAccount } = require('viem/accounts');
-const { baseSepolia } = require('viem/chains');
-
-const {
+import { fileURLToPath } from 'node:url';
+import 'dotenv/config';
+import { privateKeyToAccount } from 'viem/accounts';
+import { baseSepolia } from 'viem/chains';
+import {
   createPublicClient,
   createWalletClient,
   defineChain,
@@ -18,7 +14,7 @@ const {
   parseAbi,
   parseAbiItem,
   parseEther,
-} = viem;
+} from 'viem';
 
 const reactiveLasna = defineChain({
   id: 5318007,
@@ -27,7 +23,7 @@ const reactiveLasna = defineChain({
   rpcUrls: { default: { http: [process.env.LASNA_RPC || 'https://lasna-rpc.rnk.dev/'] } },
 });
 
-const ROOT = path.resolve('e:/try/autopilot-omni');
+const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const BASE_CALLBACK_PROXY = '0x476F44b11F5C942c58f4c8E3d0300E5710743585';
 const BASE_LREACT_FAUCET = '0x2afaFD298b23b62760711756088F75B7409f5967';
 const WETH = '0x4200000000000000000000000000000000000006';
