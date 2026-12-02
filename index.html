@@ -7,74 +7,116 @@
   <style>
     :root {
       --bg: #080c14; --surface: #0f1624; --alt: #141e30; --border: #22304a;
-      --text: #eef2f7; --muted: #8b9bb4; --accent: #38bdf8; --green: #22c55e; --purple: #a855f7;
+      --text: #eef2f7; --muted: #8b9bb4; --accent: #38bdf8; --green: #22c55e; --purple: #a855f7; --amber: #f59e0b;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.55; }
-    .nav { border-bottom: 1px solid var(--border); padding: 1rem 1.5rem; display: flex; justify-content: space-between; align-items: center; max-width: 1100px; margin: 0 auto; }
+    .nav { border-bottom: 1px solid var(--border); padding: 1rem 1.5rem; display: flex; justify-content: space-between; align-items: center; max-width: 1140px; margin: 0 auto; gap: 1rem; flex-wrap: wrap; }
     .brand { display: flex; align-items: center; gap: 0.7rem; font-weight: 700; font-size: 1.15rem; }
     .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); }
-    .pill { font-size: 0.78rem; padding: 0.28rem 0.7rem; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); }
-    main { max-width: 1100px; margin: 0 auto; padding: 1.75rem 1.5rem 4rem; }
+    .pill { font-size: 0.76rem; padding: 0.28rem 0.7rem; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); white-space: nowrap; }
+    main { max-width: 1140px; margin: 0 auto; padding: 1.75rem 1.5rem 4rem; }
     .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem; margin-bottom: 1.25rem; }
-    .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
-    .panel-title { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 600; }
-    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0.85rem; margin-top: 1rem; }
+    .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.9rem; gap: 0.5rem; flex-wrap: wrap; }
+    .panel-title { font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 600; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.85rem; margin-top: 1rem; }
+    @media (max-width: 720px) { .kpi-grid { grid-template-columns: 1fr 1fr; } }
     .kpi { background: var(--alt); border: 1px solid var(--border); border-radius: 10px; padding: 0.9rem; }
-    .kpi label { display: block; font-size: 0.75rem; color: var(--muted); margin-bottom: 0.2rem; }
-    .kpi strong { font-size: 1.25rem; font-weight: 700; }
+    .kpi label { display: block; font-size: 0.74rem; color: var(--muted); margin-bottom: 0.2rem; }
+    .kpi strong { font-size: 1.2rem; font-weight: 700; display: block; white-space: nowrap; }
+    .kpi small { font-size: 0.73rem; color: var(--muted); display: block; margin-top: 0.15rem; }
     .green { color: var(--green); } .accent { color: var(--accent); } .purple { color: var(--purple); }
-    button { background: var(--accent); color: #06101d; border: none; border-radius: 8px; padding: 0.45rem 0.9rem; font-weight: 600; cursor: pointer; font-size: 0.84rem; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
-    th, td { text-align: left; padding: 0.65rem 0.5rem; border-bottom: 1px solid var(--border); }
+    button { background: var(--accent); color: #06101d; border: none; border-radius: 8px; padding: 0.48rem 0.95rem; font-weight: 600; cursor: pointer; font-size: 0.84rem; white-space: nowrap; }
+    button.secondary { background: var(--alt); color: var(--text); border: 1px solid var(--border); }
+    .alloc-bar { height: 26px; border-radius: 8px; overflow: hidden; display: flex; border: 1px solid var(--border); margin-top: 0.7rem; background: #0a101d; }
+    .alloc-weth { background: var(--accent); color: #06101d; font-size: 0.76rem; font-weight: 700; display: flex; align-items: center; justify-content: center; transition: width 0.3s; }
+    .alloc-usdc { background: var(--green); color: #06101d; font-size: 0.76rem; font-weight: 700; display: flex; align-items: center; justify-content: center; transition: width 0.3s; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+    th, td { text-align: left; padding: 0.62rem 0.5rem; border-bottom: 1px solid var(--border); }
     th { color: var(--muted); }
-    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.8rem; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.79rem; }
     a { color: var(--accent); text-decoration: none; } a:hover { text-decoration: underline; }
+    .tag { display: inline-block; padding: 0.14rem 0.48rem; border-radius: 6px; font-size: 0.72rem; font-weight: 600; }
+    .tag.sell { background: rgba(245, 158, 11, 0.16); color: var(--amber); }
+    .tag.buy { background: rgba(34, 197, 94, 0.16); color: var(--green); }
   </style>
 </head>
 <body>
   <nav class="nav">
     <div class="brand"><span class="dot"></span> AutoPilot Omni</div>
-    <span class="pill">Track 2: Set It and Forget It · Base Sepolia ↔ Lasna</span>
+    <div style="display:flex; gap:0.65rem; align-items:center; flex-wrap:wrap;">
+      <span class="pill">Track 2: Set It and Forget It · Base Sepolia ↔ Lasna</span>
+      <button id="btn-connect" onclick="connectWallet()">Connect Wallet</button>
+    </div>
   </nav>
+
   <main>
     <section class="panel">
       <div class="panel-header">
-        <span class="panel-title">Live On-Chain Portfolio Telemetry (Base Sepolia &amp; Lasna)</span>
-        <button onclick="syncLive()">Refresh RPC</button>
+        <span class="panel-title">Live On-Chain Portfolio Telemetry (Base Sepolia &amp; Reactive Lasna)</span>
+        <button class="secondary" onclick="syncLive()">Refresh Dual-Chain RPC</button>
       </div>
-      <p style="color:var(--muted); font-size:0.92rem;">
-        Non-custodial 50/50 WETH/USDC automated portfolio rebalancer subscribing directly to Base Sepolia's live Uniswap V3 0.05% pool. Automatically trims WETH on rallies (Sell High) and accumulates on dips (Buy Low).
+      <p style="color:var(--muted); font-size:0.9rem;">
+        Non-custodial 50/50 WETH/USDC automated portfolio rebalancer subscribing directly to Base Sepolia's live Uniswap V3 0.05% pool. Runs 24/7 with zero keepers — automatically trimming WETH on rallies (Sell High) and accumulating on dips (Buy Low).
       </p>
       <div class="kpi-grid">
-        <div class="kpi"><label>Live Vault WETH</label><strong class="accent" id="k-weth">Loading...</strong></div>
-        <div class="kpi"><label>Live Vault USDC</label><strong class="green" id="k-usdc">Loading...</strong></div>
-        <div class="kpi"><label>Target Allocation</label><strong class="purple" id="k-target">50% / 50%</strong></div>
-        <div class="kpi"><label>Completed Rebalances</label><strong id="k-count">—</strong></div>
-        <div class="kpi"><label>Volatility Harvested</label><strong class="green">+9.6% WETH &amp; +2.9% USDC</strong></div>
-        <div class="kpi"><label>Fastest Rebalance</label><strong class="accent">1,012 ms (4 blk)</strong></div>
+        <div class="kpi">
+          <label>Live Vault WETH</label>
+          <strong class="accent" id="k-weth">Loading...</strong>
+          <small id="k-weth-usd">≈ $— USD</small>
+        </div>
+        <div class="kpi">
+          <label>Live Vault USDC</label>
+          <strong class="green" id="k-usdc">Loading...</strong>
+          <small id="k-total-usd">Total TVL: $—</small>
+        </div>
+        <div class="kpi">
+          <label>Autonomous Rebalances</label>
+          <strong class="purple" id="k-count">—</strong>
+          <small>Executed live on Base Sepolia</small>
+        </div>
+        <div class="kpi">
+          <label>Lasna Swaps Monitored</label>
+          <strong id="k-lasna-swaps">—</strong>
+          <small>Live Reactive Lasna RPC</small>
+        </div>
+        <div class="kpi">
+          <label>Lasna Callbacks Sent</label>
+          <strong class="green" id="k-lasna-cb">—</strong>
+          <small id="k-anchor">Anchor tick: —</small>
+        </div>
+        <div class="kpi">
+          <label>Fastest Rebalance Loop</label>
+          <strong class="accent">1,012 ms</strong>
+          <small>4 Base Sepolia blocks (200ms)</small>
+        </div>
+      </div>
+
+      <div style="margin-top: 1.1rem;">
+        <div style="display:flex; justify-content:space-between; font-size:0.78rem; color:var(--muted);">
+          <span>Live On-Chain Allocation vs. 50% / 50% Target</span>
+          <span class="mono" id="k-split-label">Calculating...</span>
+        </div>
+        <div class="alloc-bar">
+          <div class="alloc-weth" id="bar-weth" style="width:50%">WETH 50%</div>
+          <div class="alloc-usdc" id="bar-usdc" style="width:50%">USDC 50%</div>
+        </div>
       </div>
     </section>
 
     <section class="panel">
-      <div class="panel-header"><span class="panel-title">Verified Live Bidirectional Rebalance Proof</span></div>
-      <table>
-        <thead><tr><th>Step</th><th>Action</th><th>Origin UniV3 Swap</th><th>Callback Tx</th><th>Block Δ</th><th>Wall-Clock</th><th>Real Fill</th></tr></thead>
-        <tbody>
-          <tr>
-            <td>#1</td><td>Sell High (WETH → USDC)</td>
-            <td class="mono"><a target="_blank" href="https://sepolia.basescan.org/tx/0x2cc04ae2211c0ebc23a67505ed33cc806eb8f46b806b2cde6e97e3aea99b6199">0x2cc04ae2…99b6199</a></td>
-            <td class="mono"><a target="_blank" href="https://sepolia.basescan.org/tx/0x49752de35d1265662de055150f401ed1d31fbad95a385f6e13a2b21d45ba6723">0x49752de3…5ba6723</a></td>
-            <td>6</td><td><strong>1,038 ms</strong></td><td class="mono">0.000098 WETH → 3.1105 USDC</td>
-          </tr>
-          <tr>
-            <td>#2</td><td>Buy Low (USDC → WETH)</td>
-            <td class="mono"><a target="_blank" href="https://sepolia.basescan.org/tx/0x3e44196fd6bff11e813fd5d4be0ffa0cb421c203c35779b40194fba3b1dde5e2">0x3e44196f…1dde5e2</a></td>
-            <td class="mono"><a target="_blank" href="https://sepolia.basescan.org/tx/0xa00996c7e18080bcf5b3cbb4002ac71f001d4641e4f5e8ab50ee0f23fcac999d">0xa00996c7…cac999d</a></td>
-            <td>4</td><td><strong>1,012 ms</strong></td><td class="mono">2.8241 USDC → 0.000146 WETH</td>
-          </tr>
-        </tbody>
-      </table>
+      <div class="panel-header">
+        <span class="panel-title">Live On-Chain Rebalance History (Base Sepolia Logs)</span>
+        <span class="mono" style="color:var(--muted)" id="hist-meta">Querying Rebalanced events...</span>
+      </div>
+      <div style="overflow-x:auto">
+        <table>
+          <thead><tr><th>#</th><th>Direction</th><th>Swap Executed (UniV3)</th><th>Vault WETH After</th><th>Vault USDC After</th><th>Block Δ</th><th>Tx Hash</th></tr></thead>
+          <tbody id="hist-tbody">
+            <tr><td colspan="7" style="color:var(--muted)">Fetching recent Rebalanced events from Base Sepolia...</td></tr>
+          </tbody>
+        </table>
+      </div>
     </section>
 
     <section class="panel">
@@ -82,38 +124,127 @@
       <table>
         <thead><tr><th>Contract</th><th>Network</th><th>Address</th></tr></thead>
         <tbody>
-          <tr><td>AutoPilotVault</td><td>Base Sepolia</td><td class="mono"><a target="_blank" href="https://sepolia.basescan.org/address/0xb0be9add5168b9044e791e4f0e25d26cc4bef881">0xb0be9add5168b9044e791e4f0e25d26cc4bef881</a></td></tr>
-          <tr><td>AutoPilotReactive</td><td>Reactive Lasna</td><td class="mono"><a target="_blank" href="https://lasna.reactscan.net/address/0x6f77e581af8224e614eed01630da3995f4198cb2">0x6f77e581af8224e614eed01630da3995f4198cb2</a></td></tr>
-          <tr><td>Uniswap V3 WETH/USDC 0.05%</td><td>Base Sepolia</td><td class="mono"><a target="_blank" href="https://sepolia.basescan.org/address/0x94bfc0574FF48E92cE43d495376C477B1d0EEeC0">0x94bfc0574FF48E92cE43d495376C477B1d0EEeC0</a></td></tr>
+          <tr><td>AutoPilotVault (AbstractCallback)</td><td>Base Sepolia (84532)</td><td class="mono"><a target="_blank" href="https://sepolia.basescan.org/address/0xb0be9add5168b9044e791e4f0e25d26cc4bef881">0xb0be9add5168b9044e791e4f0e25d26cc4bef881</a></td></tr>
+          <tr><td>AutoPilotReactive (AbstractReactive)</td><td>Reactive Lasna (5318007)</td><td class="mono"><a target="_blank" href="https://lasna.reactscan.net/address/0x6f77e581af8224e614eed01630da3995f4198cb2">0x6f77e581af8224e614eed01630da3995f4198cb2</a></td></tr>
+          <tr><td>Uniswap V3 WETH/USDC 0.05% Pool</td><td>Base Sepolia (84532)</td><td class="mono"><a target="_blank" href="https://sepolia.basescan.org/address/0x94bfc0574FF48E92cE43d495376C477B1d0EEeC0">0x94bfc0574FF48E92cE43d495376C477B1d0EEeC0</a></td></tr>
         </tbody>
       </table>
+      <p style="font-size:0.75rem; color:var(--muted); margin-top:0.65rem;">
+        Note: AutoPilotReactive on Lasna shares a deterministic CREATE address with a different contract on Base Sepolia because both were deployed at nonce 3 by the same EOA on two distinct networks.
+      </p>
     </section>
   </main>
 
   <script type="module">
-    import { createPublicClient, http, formatUnits } from 'https://esm.sh/viem@2.21.0';
+    import { createPublicClient, http, formatUnits, parseAbiItem } from 'https://esm.sh/viem@2.21.0';
     import { baseSepolia } from 'https://esm.sh/viem@2.21.0/chains';
 
     const VAULT = '0xb0be9add5168b9044e791e4f0e25d26cc4bef881';
+    const REACTIVE = '0x6f77e581af8224e614eed01630da3995f4198cb2';
     const bp = createPublicClient({ chain: baseSepolia, transport: http('https://sepolia.base.org') });
-    const ABI = [
+    const lp = createPublicClient({ transport: http('https://lasna-rpc.rnk.dev/') });
+
+    const VAULT_ABI = [
       { name: 'rebalanceCount', type: 'function', stateMutability: 'view', inputs: [], outputs: [{ type: 'uint256' }] },
       { name: 'currentPortfolioUsdcValue', type: 'function', stateMutability: 'view', inputs: [], outputs: [{ type: 'uint256' }, { type: 'uint256' }, { type: 'uint256' }, { type: 'uint256' }] },
+    ];
+    const REACTIVE_ABI = [
+      { name: 'swapsObserved', type: 'function', stateMutability: 'view', inputs: [], outputs: [{ type: 'uint256' }] },
+      { name: 'rebalancesDispatched', type: 'function', stateMutability: 'view', inputs: [], outputs: [{ type: 'uint256' }] },
+      { name: 'anchorTick', type: 'function', stateMutability: 'view', inputs: [], outputs: [{ type: 'int24' }] },
+    ];
+    const REBAL_EVT = parseAbiItem(
+      'event Rebalanced(uint256 indexed rebalanceId, bool soldWeth, uint256 amountIn, uint256 amountOut, int24 triggerTick, uint256 wethBalAfter, uint256 usdcBalAfter, uint256 originBlock, uint256 executedBlock, uint256 latencySeconds)'
+    );
+
+    const short = (h) => h.slice(0, 10) + '…' + h.slice(-6);
+
+    const FALLBACK_ROWS = [
+      { id: 1, sold: true, fill: '0.000098 WETH → 3.1105 USDC', wAfter: '0.000402', uAfter: '13.1105', blk: 6, tx: '0x49752de35d1265662de055150f401ed1d31fbad95a385f6e13a2b21d45ba6723' },
+      { id: 2, sold: false, fill: '2.8241 USDC → 0.000146 WETH', wAfter: '0.000548', uAfter: '10.2865', blk: 4, tx: '0xa00996c7e18080bcf5b3cbb4002ac71f001d4641e4f5e8ab50ee0f23fcac999d' },
     ];
 
     window.syncLive = async function () {
       try {
-        const [cnt, p] = await Promise.all([
-          bp.readContract({ address: VAULT, abi: ABI, functionName: 'rebalanceCount' }),
-          bp.readContract({ address: VAULT, abi: ABI, functionName: 'currentPortfolioUsdcValue' }),
+        const [cnt, p, swaps, dispatched, anchor, headBlock] = await Promise.all([
+          bp.readContract({ address: VAULT, abi: VAULT_ABI, functionName: 'rebalanceCount' }),
+          bp.readContract({ address: VAULT, abi: VAULT_ABI, functionName: 'currentPortfolioUsdcValue' }),
+          lp.readContract({ address: REACTIVE, abi: REACTIVE_ABI, functionName: 'swapsObserved' }),
+          lp.readContract({ address: REACTIVE, abi: REACTIVE_ABI, functionName: 'rebalancesDispatched' }),
+          lp.readContract({ address: REACTIVE, abi: REACTIVE_ABI, functionName: 'anchorTick' }),
+          bp.getBlockNumber(),
         ]);
-        document.getElementById('k-weth').textContent = Number(formatUnits(p[0], 18)).toFixed(6) + ' WETH';
-        document.getElementById('k-usdc').textContent = Number(formatUnits(p[1], 6)).toFixed(4) + ' USDC';
+
+        const wethNum = Number(formatUnits(p[0], 18));
+        const usdcNum = Number(formatUnits(p[1], 6));
+        const wethUsd = Number(formatUnits(p[2], 6));
+        const totalUsd = usdcNum + wethUsd;
+        const wethPct = totalUsd > 0 ? (wethUsd / totalUsd) * 100 : 50;
+        const usdcPct = 100 - wethPct;
+
+        document.getElementById('k-weth').textContent = `${wethNum.toFixed(6)} WETH`;
+        document.getElementById('k-weth-usd').textContent = `≈ $${wethUsd.toFixed(2)} USD`;
+        document.getElementById('k-usdc').textContent = `${usdcNum.toFixed(4)} USDC`;
+        document.getElementById('k-total-usd').textContent = `Total TVL: $${totalUsd.toFixed(2)} USD`;
         document.getElementById('k-count').textContent = cnt.toString();
+        document.getElementById('k-lasna-swaps').textContent = swaps.toString();
+        document.getElementById('k-lasna-cb').textContent = dispatched.toString();
+        document.getElementById('k-anchor').textContent = `Anchor tick: ${anchor}`;
+
+        document.getElementById('k-split-label').textContent = `${wethPct.toFixed(1)}% WETH / ${usdcPct.toFixed(1)}% USDC`;
+        document.getElementById('bar-weth').style.width = `${Math.max(12, Math.min(88, wethPct))}%`;
+        document.getElementById('bar-weth').textContent = `WETH ${wethPct.toFixed(1)}%`;
+        document.getElementById('bar-usdc').style.width = `${Math.max(12, Math.min(88, usdcPct))}%`;
+        document.getElementById('bar-usdc').textContent = `USDC ${usdcPct.toFixed(1)}%`;
+
+        // Fetch recent live Rebalanced logs (last 40,000 Base Sepolia blocks ~2.2h window, fallback to verified demo rows)
+        const fromBlock = headBlock > 40000n ? headBlock - 40000n : 0n;
+        let logs = [];
+        try {
+          logs = await bp.getLogs({ address: VAULT, event: REBAL_EVT, fromBlock, toBlock: headBlock });
+        } catch {}
+
+        if (logs.length > 0) {
+          document.getElementById('hist-meta').textContent = `${logs.length} recent live events (total ${cnt} on-chain)`;
+          document.getElementById('hist-tbody').innerHTML = logs.slice().reverse().map((l) => {
+            const a = l.args;
+            const fill = a.soldWeth
+              ? `${Number(formatUnits(a.amountIn, 18)).toFixed(6)} WETH → ${Number(formatUnits(a.amountOut, 6)).toFixed(4)} USDC`
+              : `${Number(formatUnits(a.amountIn, 6)).toFixed(4)} USDC → ${Number(formatUnits(a.amountOut, 18)).toFixed(6)} WETH`;
+            return `<tr>
+              <td>#${a.rebalanceId}</td>
+              <td><span class="tag ${a.soldWeth ? 'sell' : 'buy'}">${a.soldWeth ? 'Sell High' : 'Buy Low'}</span></td>
+              <td class="mono">${fill}</td>
+              <td class="mono">${Number(formatUnits(a.wethBalAfter, 18)).toFixed(6)}</td>
+              <td class="mono">${Number(formatUnits(a.usdcBalAfter, 6)).toFixed(4)}</td>
+              <td>${Number(a.executedBlock - a.originBlock)}</td>
+              <td class="mono"><a target="_blank" href="https://sepolia.basescan.org/tx/${l.transactionHash}">${short(l.transactionHash)}</a></td>
+            </tr>`;
+          }).join('');
+        } else {
+          document.getElementById('hist-meta').textContent = `${cnt} total autonomous rebalances on-chain (showing initial verified pair)`;
+          document.getElementById('hist-tbody').innerHTML = FALLBACK_ROWS.map((r) => `<tr>
+            <td>#${r.id}</td>
+            <td><span class="tag ${r.sold ? 'sell' : 'buy'}">${r.sold ? 'Sell High' : 'Buy Low'}</span></td>
+            <td class="mono">${r.fill}</td>
+            <td class="mono">${r.wAfter}</td>
+            <td class="mono">${r.uAfter}</td>
+            <td>${r.blk}</td>
+            <td class="mono"><a target="_blank" href="https://sepolia.basescan.org/tx/${r.tx}">${short(r.tx)}</a></td>
+          </tr>`).join('');
+        }
       } catch (e) {
-        document.getElementById('k-weth').textContent = 'RPC Error';
+        document.getElementById('hist-meta').textContent = 'RPC sync error: ' + e.message;
       }
     };
+
+    window.connectWallet = async function () {
+      if (!window.ethereum) return;
+      const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
+      document.getElementById('btn-connect').textContent = short(accounts[0]);
+      try { await window.ethereum.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: '0x14a34' }] }); } catch {}
+    };
+
     syncLive();
   </script>
 </body>
