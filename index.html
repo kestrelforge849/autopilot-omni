@@ -136,7 +136,7 @@
   </main>
 
   <script type="module">
-    import { createPublicClient, http, formatUnits, parseAbiItem } from 'https://esm.sh/viem@2.21.0';
+    import { createPublicClient, http, formatUnits, parseAbiItem, decodeEventLog } from 'https://esm.sh/viem@2.21.0';
     import { baseSepolia } from 'https://esm.sh/viem@2.21.0/chains';
 
     const VAULT = '0xb0be9add5168b9044e791e4f0e25d26cc4bef881';
@@ -166,13 +166,12 @@
 
     window.syncLive = async function () {
       try {
-        const [cnt, p, swaps, dispatched, anchor, headBlock] = await Promise.all([
+        const [cnt, p, swaps, dispatched, anchor] = await Promise.all([
           bp.readContract({ address: VAULT, abi: VAULT_ABI, functionName: 'rebalanceCount' }),
           bp.readContract({ address: VAULT, abi: VAULT_ABI, functionName: 'currentPortfolioUsdcValue' }),
           lp.readContract({ address: REACTIVE, abi: REACTIVE_ABI, functionName: 'swapsObserved' }),
           lp.readContract({ address: REACTIVE, abi: REACTIVE_ABI, functionName: 'rebalancesDispatched' }),
           lp.readContract({ address: REACTIVE, abi: REACTIVE_ABI, functionName: 'anchorTick' }),
-          bp.getBlockNumber(),
         ]);
 
         const wethNum = Number(formatUnits(p[0], 18));
@@ -197,16 +196,25 @@
         document.getElementById('bar-usdc').style.width = `${Math.max(12, Math.min(88, usdcPct))}%`;
         document.getElementById('bar-usdc').textContent = `USDC ${usdcPct.toFixed(1)}%`;
 
-        // Fetch recent live Rebalanced logs (last 40,000 Base Sepolia blocks ~2.2h window, fallback to verified demo rows)
-        const fromBlock = headBlock > 40000n ? headBlock - 40000n : 0n;
-        let logs = [];
+        // Fetch ALL live Rebalanced logs via Base Sepolia Blockscout v2 API (no 200-block RPC limit!)
+        let decoded = [];
         try {
-          logs = await bp.getLogs({ address: VAULT, event: REBAL_EVT, fromBlock, toBlock: headBlock });
+          const logRes = await fetch(`https://base-sepolia.blockscout.com/api/v2/addresses/${VAULT}/logs`);
+          if (logRes.ok) {
+            const logJson = await logRes.json();
+            for (const item of (logJson.items || [])) {
+              try {
+                const topics = (item.topics || []).filter(Boolean);
+                const d = decodeEventLog({ abi: [REBAL_EVT], data: item.data, topics });
+                if (d.eventName === 'Rebalanced') decoded.push({ args: d.args, tx: item.transaction_hash });
+              } catch {}
+            }
+          }
         } catch {}
 
-        if (logs.length > 0) {
-          document.getElementById('hist-meta').textContent = `${logs.length} recent live events (total ${cnt} on-chain)`;
-          document.getElementById('hist-tbody').innerHTML = logs.slice().reverse().map((l) => {
+        if (decoded.length > 0) {
+          document.getElementById('hist-meta').textContent = `Showing all ${decoded.length} live on-chain rebalances`;
+          document.getElementById('hist-tbody').innerHTML = decoded.map((l) => {
             const a = l.args;
             const fill = a.soldWeth
               ? `${Number(formatUnits(a.amountIn, 18)).toFixed(6)} WETH → ${Number(formatUnits(a.amountOut, 6)).toFixed(4)} USDC`
@@ -218,7 +226,7 @@
               <td class="mono">${Number(formatUnits(a.wethBalAfter, 18)).toFixed(6)}</td>
               <td class="mono">${Number(formatUnits(a.usdcBalAfter, 6)).toFixed(4)}</td>
               <td>${Number(a.executedBlock - a.originBlock)}</td>
-              <td class="mono"><a target="_blank" href="https://sepolia.basescan.org/tx/${l.transactionHash}">${short(l.transactionHash)}</a></td>
+              <td class="mono"><a target="_blank" href="https://sepolia.basescan.org/tx/${l.tx}">${short(l.tx)}</a></td>
             </tr>`;
           }).join('');
         } else {
